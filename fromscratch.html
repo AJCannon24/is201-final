@@ -3,9 +3,139 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Lacrosse | Andrew Cannon</title>
+    <link rel="stylesheet" href="fromscratch.css">
 </head>
-<body>
-    
+<body id="top">
+
+    <!-- Top navigation bar -->
+    <div class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="#top">Andrew Cannon <span>&middot; Lacrosse</span></a>
+            <nav class="site-nav">
+                <a href="#game">The Game</a>
+                <a href="#video">Highlights</a>
+                <a href="#data">Data</a>
+                <a class="nav-button" href="index.html">My Resume</a>
+                <a class="nav-button" href="webapp.html">Play My Web App</a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Hero banner -->
+    <div class="hero">
+        <h1>Why I Love Lacrosse</h1>
+        <p>From BYU lacrosse camps as a kid, to captaining my team at Moorpark College, to playing for BYU Men's Lacrosse today.</p>
+    </div>
+
+    <!-- Two-column layout -->
+    <div class="wrapper">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <img src="lacrosse-sticks.svg" alt="Two crossed lacrosse sticks with a ball">
+            <h3>Quick Facts</h3>
+            <ul class="facts">
+                <li><strong>Positions:</strong> Attack and offensive midfield</li>
+                <li><strong>Moorpark College:</strong> Team captain</li>
+                <li><strong>Honors:</strong> All-Conference Honorable Mention</li>
+                <li><strong>Now:</strong> BYU Men's Lacrosse</li>
+            </ul>
+            <p><a href="#game">Jump to how the game works &darr;</a></p>
+        </div>
+
+        <!-- Main content -->
+        <div class="main">
+
+            <div class="card" id="about">
+                <h2>About This Page</h2>
+                <p>Lacrosse has been a big part of my life since I started going to BYU lacrosse camps around age 13. It's fast, physical and creative, and it taught me a lot about leadership and competing as a team. This page walks through how the game works, shows some BYU highlights, and includes an interactive dashboard to explore.</p>
+                <p>Want to try it yourself? <a href="webapp.html">Play my Top Shelf Shootout game</a>, or go back to <a href="index.html">my resume</a>.</p>
+            </div>
+
+            <div class="card" id="game">
+                <h2>How a Lacrosse Game Works</h2>
+                <ol>
+                    <li>The faceoff
+                        <ul>
+                            <li>Every quarter and every goal starts with a faceoff at midfield.</li>
+                            <li>Two players battle for the ball while the wings sprint in to win possession.</li>
+                        </ul>
+                    </li>
+                    <li>Clearing and riding
+                        <ul>
+                            <li>After a save or turnover, the defense "clears" the ball across midfield.</li>
+                            <li>The other team "rides" to try to win it right back.</li>
+                        </ul>
+                    </li>
+                    <li>Settled offense
+                        <ul>
+                            <li>Six offensive players work against six defenders and a goalie.</li>
+                            <li>Dodges, picks and quick ball movement create open shots.</li>
+                        </ul>
+                    </li>
+                    <li>Scoring
+                        <ul>
+                            <li>A goal counts when the ball fully crosses the goal line.</li>
+                            <li>Shots to the upper corners ("top shelf") are the hardest for a goalie to stop.</li>
+                        </ul>
+                    </li>
+                </ol>
+                <a class="back-to-top" href="#top">Back to top &uarr;</a>
+            </div>
+
+            <div class="card" id="video">
+                <h2>Highlights: 2026 MCLA National Championship</h2>
+                <p>BYU beat Virginia Tech 16&ndash;13 to win the 2026 MCLA Division I national title. Here is every goal from the championship game.</p>
+                <div class="video-frame">
+                    <iframe src="https://www.youtube.com/embed/5mcc7B13maA" title="2026 MCLA National Tournament - BYU v. Virginia Tech Championship Goals" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
+                <a class="back-to-top" href="#top">Back to top &uarr;</a>
+            </div>
+
+            <div class="card" id="data">
+                <h2>Interactive Tableau Dashboard</h2>
+                <p>Besides lacrosse, I'm a finance student, so I like a clean dashboard. This live Tableau Public dashboard, "18 Ways to Display KPIs" by Guido Greger, shows different ways to visualize key performance indicators. Hover over and click the charts to explore it.</p>
+                <div class="tableau-frame">
+                    <div class="tableauPlaceholder" id="vizKPIs" style="position: relative">
+                        <noscript><a href="#"><img alt="18 Ways to Display KPIs" src="https://public.tableau.com/static/images/18/18WaystoDisplayKPIs/18KPIs/1_rss.png" style="border: none"></a></noscript>
+                        <object class="tableauViz" style="display:none;">
+                            <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F">
+                            <param name="embed_code_version" value="3">
+                            <param name="site_root" value="">
+                            <param name="name" value="18WaystoDisplayKPIs&#47;18KPIs">
+                            <param name="tabs" value="no">
+                            <param name="toolbar" value="yes">
+                            <param name="static_image" value="https://public.tableau.com/static/images/18/18WaystoDisplayKPIs/18KPIs/1.png">
+                            <param name="animate_transition" value="yes">
+                            <param name="display_static_image" value="yes">
+                            <param name="display_spinner" value="yes">
+                            <param name="display_overlay" value="yes">
+                            <param name="display_count" value="yes">
+                            <param name="language" value="en-US">
+                        </object>
+                    </div>
+                    <script type="text/javascript">
+                        var divElement = document.getElementById('vizKPIs');
+                        var vizElement = divElement.getElementsByTagName('object')[0];
+                        vizElement.style.width = '100%';
+                        vizElement.style.height = '820px';
+                        var scriptElement = document.createElement('script');
+                        scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+                        vizElement.parentNode.insertBefore(scriptElement, vizElement);
+                    </script>
+                </div>
+                <a class="back-to-top" href="#top">Back to top &uarr;</a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>&copy; 2026 Andrew Cannon &middot; Built from scratch with HTML and CSS</p>
+        <p><a href="index.html">Resume</a> &middot; <a href="webapp.html">Web App</a> &middot; <a href="#top">Back to top &uarr;</a></p>
+    </div>
+
 </body>
 </html>
