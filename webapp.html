@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Shelf Shootout | Andrew Cannon</title>
+    <style>
+        :root {
+            --navy: #002E5D;
+            --royal: #0062B8;
+            --gold: #F2B705;
+            --bg: #f4f6f8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: #1d2733;
+        }
+
+        header {
+            background-color: var(--navy);
+            color: #ffffff;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.5rem;
+        }
+
+        header h1 span { color: var(--gold); }
+
+        header a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid var(--gold);
+            border-radius: 20px;
+            padding: 6px 14px;
+        }
+
+        header a:hover { background-color: rgba(255, 255, 255, 0.12); }
+
+        main {
+            max-width: 780px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        .panel {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat {
+            background-color: var(--navy);
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .stat span {
+            display: block;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            opacity: 0.8;
+        }
+
+        .stat strong { font-size: 1.5rem; }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            cursor: crosshair;
+            touch-action: manipulation;
+        }
+
+        #message {
+            min-height: 1.6em;
+            margin: 12px 0 4px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        select, button {
+            font-size: 1rem;
+            border-radius: 8px;
+            padding: 9px 14px;
+        }
+
+        select { border: 1px solid #c7cfd8; }
+
+        button {
+            background-color: var(--royal);
+            color: #ffffff;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover { background-color: var(--navy); }
+
+        .how h2 {
+            margin-top: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--navy);
+        }
+
+        .how li { margin-bottom: 6px; line-height: 1.5; }
+
+        @media (max-width: 560px) {
+            .scoreboard { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Top Shelf <span>Shootout</span></h1>
+        <a href="fromscratch.html">&larr; Back to my lacrosse page</a>
+    </header>
+
+    <main>
+        <div class="panel">
+            <div class="scoreboard">
+                <div class="stat"><span>Score</span><strong id="score">0</strong></div>
+                <div class="stat"><span>Shots left</span><strong id="shots">10</strong></div>
+                <div class="stat"><span>Goal streak</span><strong id="streak">0</strong></div>
+                <div class="stat"><span>Best score</span><strong id="best">0</strong></div>
+            </div>
+
+            <canvas id="field" width="720" height="440" aria-label="Lacrosse goal with a moving goalie. Click inside the net to shoot."></canvas>
+
+            <p id="message">Click anywhere in the net to shoot!</p>
+
+            <div class="controls">
+                <label for="level">Goalie:</label>
+                <select id="level">
+                    <option value="1">JV</option>
+                    <option value="1.5" selected>Varsity</option>
+                    <option value="2.1">MCLA All-American</option>
+                </select>
+                <button id="restart" type="button">New Game</button>
+            </div>
+        </div>
+
+        <div class="panel how">
+            <h2>How to Play</h2>
+            <ol>
+                <li>You get <strong>10 shots</strong>. Click (or tap) a spot in the net to shoot there.</li>
+                <li>The goalie slides across the crease and reacts to your shot, so aim away from where he is.</li>
+                <li><strong>Scoring:</strong> 1 point per goal, +1 for "top shelf" (the upper part of the net), and +1 more for a top corner.</li>
+                <li>Score 3 or more in a row and every goal in that streak earns a hat-trick bonus point.</li>
+                <li>Each goal makes the goalie a little quicker. Try to beat your best score!</li>
+            </ol>
+            <p>Built by Andrew Cannon in collaboration with AI for IS 201. <a href="fromscratch.html">Back to my lacrosse page</a> &middot; <a href="index.html">My resume</a></p>
+        </div>
+    </main>
+
+    <script>
+        // ---------- Setup ----------
+        const canvas = document.getElementById('field');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+
+        const GOAL = { x: 210, y: 70, w: 300, h: 220 };
+        const SHOOTER = { x: W / 2, y: H - 18 };
+        const SHOTS_PER_GAME = 10;
+        const SHOT_TIME = 430;        // ms for the ball to reach the net
+        const TOP_SHELF_DEPTH = 65;   // px from the crossbar that counts as "top shelf"
+        const CORNER_WIDTH = 55;      // px from a pipe that counts as a corner
+
+        const els = {
+            score: document.getElementById('score'),
+            shots: document.getElementById('shots'),
+            streak: document.getElementById('streak'),
+            best: document.getElementById('best'),
+            message: document.getElementById('message'),
+            level: document.getElementById('level'),
+            restart: document.getElementById('restart')
+        };
+
+        let state;
+        let best = loadBest();
+        let mouse = null;
+        let lastTime = performance.now();
+
+        function loadBest() {
+            try { return parseInt(localStorage.getItem('topShelfBest'), 10) || 0; }
+            catch (e) { return 0; }
+        }
+
+        function saveBest(value) {
+            try { localStorage.setItem('topShelfBest', String(value)); }
+            catch (e) { /* storage not available - ignore */ }
+        }
+
+        function newGame() {
+            state = {
+                score: 0,
+                shotsLeft: SHOTS_PER_GAME,
+                streak: 0,
+                goalieX: GOAL.x + GOAL.w / 2,
+                goalieDir: Math.random() < 0.5 ? -1 : 1,
+                stickSide: 1,
+                speedBoost: 0,
+                ball: null,
+                flash: null,
+                over: false
+            };
+            updateBoard();
+            setMessage('Click anywhere in the net to shoot!', '#1d2733');
+        }
+
+        function level() {
+            return parseFloat(els.level.value);
+        }
+
+        function updateBoard() {
+            els.score.textContent = state.score;
+            els.shots.textContent = state.shotsLeft;
+            els.streak.textContent = state.streak;
+            els.best.textContent = best;
+        }
+
+        function setMessage(text, color) {
+            els.message.textContent = text;
+            els.message.style.color = color;
+        }
+
+        // ---------- Input ----------
+        function toCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (evt.clientX - rect.left) * (W / rect.width),
+                y: (evt.clientY - rect.top) * (H / rect.height)
+            };
+        }
+
+        canvas.addEventListener('pointermove', function (evt) {
+            mouse = toCanvasCoords(evt);
+        });
+
+        canvas.addEventListener('pointerleave', function () {
+            mouse = null;
+        });
+
+        canvas.addEventListener('pointerdown', function (evt) {
+            if (state.over) {
+                setMessage('Game over! Press "New Game" to play again.', '#1d2733');
+                return;
+            }
+            if (state.ball) return; // a shot is already in the air
+            const target = toCanvasCoords(evt);
+            state.ball = { tx: target.x, ty: target.y, start: performance.now() };
+            state.stickSide = target.x >= state.goalieX ? 1 : -1;
+            state.shotsLeft -= 1;
+            updateBoard();
+            setMessage('Shot is in the air...', '#0062B8');
+        });
+
+        els.restart.addEventListener('click', newGame);
+        els.level.addEventListener('change', newGame);
+
+        // ---------- Game logic ----------
+        function goalieHitboxes() {
+            const gx = state.goalieX;
+            return {
+                body: { x: gx - 34, y: GOAL.y + 72, w: 68, h: GOAL.h - 72 },
+                stick: { x: gx + state.stickSide * 46, y: GOAL.y + 50, r: 24 }
+            };
+        }
+
+        function isSaved(tx, ty) {
+            const box = goalieHitboxes();
+            const inBody = tx >= box.body.x && tx <= box.body.x + box.body.w &&
+                           ty >= box.body.y && ty <= box.body.y + box.body.h;
+            const dx = tx - box.stick.x;
+            const dy = ty - box.stick.y;
+            const inStick = Math.sqrt(dx * dx + dy * dy) <= box.stick.r;
+            return inBody || inStick;
+        }
+
+        function resolveShot(tx, ty) {
+            const insideNet = tx > GOAL.x && tx < GOAL.x + GOAL.w && ty > GOAL.y && ty < GOAL.y + GOAL.h;
+            const nearPipe = tx > GOAL.x - 10 && tx < GOAL.x + GOAL.w + 10 && ty > GOAL.y - 10 && ty < GOAL.y + GOAL.h + 2;
+
+            if (!insideNet) {
+                state.streak = 0;
+                if (nearPipe) {
+                    showFlash('PING!', '#ff8a00');
+                    setMessage('Off the pipe! So close.', '#c25b00');
+                } else {
+                    showFlash('WIDE', '#7a8794');
+                    setMessage('Wide of the cage. Aim inside the net!', '#5b6772');
+                }
+            } else if (isSaved(tx, ty)) {
+                state.streak = 0;
+                showFlash('SAVE!', '#d93025');
+                setMessage('Denied! The goalie got a piece of it.', '#d93025');
+            } else {
+                let points = 1;
+                let label = 'GOAL!';
+                const topShelf = ty < GOAL.y + TOP_SHELF_DEPTH;
+                const corner = topShelf && (tx < GOAL.x + CORNER_WIDTH || tx > GOAL.x + GOAL.w - CORNER_WIDTH);
+                if (topShelf) { points += 1; label = 'TOP SHELF!'; }
+                if (corner) { points += 1; label = 'TOP CORNER!'; }
+                state.streak += 1;
+                if (state.streak >= 3) { points += 1; }
+                state.score += points;
+                state.speedBoost += 0.06;
+                showFlash(label, '#1e8e3e');
+                const streakNote = state.streak >= 3 ? ' Hat-trick bonus!' : '';
+                setMessage(label.replace('!', '') + ' +' + points + (points === 1 ? ' point.' : ' points.') + streakNote, '#1e8e3e');
+            }
+
+            if (state.shotsLeft <= 0) {
+                endGame();
+            }
+            updateBoard();
+        }
+
+        function endGame() {
+            state.over = true;
+            let rating = 'Keep grinding at the wall!';
+            if (state.score >= 22) rating = 'All-American sniper!';
+            else if (state.score >= 14) rating = 'Starting attackman!';
+            else if (state.score >= 8) rating = 'Solid shooter.';
+
+            if (state.score > best) {
+                best = state.score;
+                saveBest(best);
+                setMessage('Final score: ' + state.score + '. New personal best! ' + rating, '#002E5D');
+            } else {
+                setMessage('Final score: ' + state.score + '. ' + rating + ' Press "New Game" to go again.', '#002E5D');
+            }
+        }
+
+        function showFlash(text, color) {
+            state.flash = { text: text, color: color, start: performance.now() };
+        }
+
+        function update(dt, now) {
+            const lv = level() * (1 + state.speedBoost);
+            const minX = GOAL.x + 40;
+            const maxX = GOAL.x + GOAL.w - 40;
+
+            if (state.ball) {
+                const elapsed = now - state.ball.start;
+                const reactDelay = 140 / level();
+                if (elapsed > reactDelay) {
+                    // goalie slides toward the shot
+                    const reactSpeed = 250 * lv;
+                    const diff = state.ball.tx - state.goalieX;
+                    const step = Math.sign(diff) * Math.min(Math.abs(diff), reactSpeed * dt);
+                    state.goalieX = Math.min(maxX, Math.max(minX, state.goalieX + step));
+                }
+                if (elapsed >= SHOT_TIME) {
+                    const tx = state.ball.tx;
+                    const ty = state.ball.ty;
+                    state.ball = null;
+                    resolveShot(tx, ty);
+                }
+            } else if (!state.over) {
+                // goalie shuffles back and forth across the crease
+                const idleSpeed = 95 * lv;
+                state.goalieX += state.goalieDir * idleSpeed * dt;
+                if (state.goalieX <= minX) { state.goalieX = minX; state.goalieDir = 1; }
+                if (state.goalieX >= maxX) { state.goalieX = maxX; state.goalieDir = -1; }
+                if (Math.random() < 0.012) { state.goalieDir *= -1; }
+                if (mouse) { state.stickSide = mouse.x >= state.goalieX ? 1 : -1; }
+            }
+        }
+
+        // ---------- Drawing ----------
+        function drawField() {
+            // turf stripes
+            for (let i = 0; i < 8; i++) {
+                ctx.fillStyle = i % 2 === 0 ? '#3c8d40' : '#43984a';
+                ctx.fillRect(0, i * (H / 8), W, H / 8);
+            }
+            // crease
+            ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.ellipse(W / 2, GOAL.y + GOAL.h + 6, 230, 70, 0, Math.PI, 2 * Math.PI, true);
+            ctx.stroke();
+        }
+
+        function drawGoal() {
+            // net background
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            ctx.fillRect(GOAL.x, GOAL.y, GOAL.w, GOAL.h);
+
+            // mesh
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = 1;
+            for (let x = GOAL.x; x <= GOAL.x + GOAL.w; x += 20) {
+                ctx.beginPath(); ctx.moveTo(x, GOAL.y); ctx.lineTo(x, GOAL.y + GOAL.h); ctx.stroke();
+            }
+            for (let y = GOAL.y; y <= GOAL.y + GOAL.h; y += 20) {
+                ctx.beginPath(); ctx.moveTo(GOAL.x, y); ctx.lineTo(GOAL.x + GOAL.w, y); ctx.stroke();
+            }
+
+            // top-shelf zone hint
+            ctx.fillStyle = 'rgba(242,183,5,0.16)';
+            ctx.fillRect(GOAL.x, GOAL.y, GOAL.w, TOP_SHELF_DEPTH);
+
+            // orange pipes
+            ctx.strokeStyle = '#ff6a00';
+            ctx.lineWidth = 9;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(GOAL.x, GOAL.y + GOAL.h);
+            ctx.lineTo(GOAL.x, GOAL.y);
+            ctx.lineTo(GOAL.x + GOAL.w, GOAL.y);
+            ctx.lineTo(GOAL.x + GOAL.w, GOAL.y + GOAL.h);
+            ctx.stroke();
+        }
+
+        function drawGoalie() {
+            const gx = state.goalieX;
+            const box = goalieHitboxes();
+
+            // legs
+            ctx.fillStyle = '#1b2430';
+            ctx.fillRect(gx - 26, GOAL.y + GOAL.h - 55, 18, 55);
+            ctx.fillRect(gx + 8, GOAL.y + GOAL.h - 55, 18, 55);
+
+            // body / jersey
+            ctx.fillStyle = '#c62828';
+            roundRect(gx - 34, GOAL.y + 72, 68, 100, 14);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 26px Helvetica, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('1', gx, GOAL.y + 132);
+
+            // helmet
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(gx, GOAL.y + 54, 20, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#555';
+            ctx.lineWidth = 2;
+            for (let i = -8; i <= 8; i += 8) {
+                ctx.beginPath(); ctx.moveTo(gx + i, GOAL.y + 50); ctx.lineTo(gx + i, GOAL.y + 70); ctx.stroke();
+            }
+
+            // stick shaft
+            ctx.strokeStyle = '#d0d0d0';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(gx + state.stickSide * 20, GOAL.y + 150);
+            ctx.lineTo(box.stick.x, box.stick.y + box.stick.r);
+            ctx.stroke();
+
+            // big goalie stick head
+            ctx.fillStyle = 'rgba(255,255,255,0.35)';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.ellipse(box.stick.x, box.stick.y, box.stick.r - 4, box.stick.r, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        function drawBall(now) {
+            if (!state.ball) return;
+            const t = Math.min(1, (now - state.ball.start) / SHOT_TIME);
+            const eased = 1 - Math.pow(1 - t, 2);
+            const x = SHOOTER.x + (state.ball.tx - SHOOTER.x) * eased;
+            const arc = Math.sin(t * Math.PI) * 30;
+            const y = SHOOTER.y + (state.ball.ty - SHOOTER.y) * eased - arc;
+            const r = 12 - 6 * eased;
+
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + r + 6, r, r / 2.5, 0, 0, 2 * Math.PI);
+            ctx.fill();
+
+            ctx.fillStyle = '#fffbe6';
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+
+        function drawCrosshair() {
+            if (!mouse || state.ball || state.over) return;
+            ctx.strokeStyle = 'rgba(242,183,5,0.95)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(mouse.x, mouse.y, 11, 0, 2 * Math.PI);
+            ctx.moveTo(mouse.x - 17, mouse.y); ctx.lineTo(mouse.x + 17, mouse.y);
+            ctx.moveTo(mouse.x, mouse.y - 17); ctx.lineTo(mouse.x, mouse.y + 17);
+            ctx.stroke();
+        }
+
+        function drawShooterStick() {
+            ctx.strokeStyle = '#002E5D';
+            ctx.lineWidth = 7;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(SHOOTER.x + 70, H + 10);
+            ctx.lineTo(SHOOTER.x + 8, SHOOTER.y - 4);
+            ctx.stroke();
+            ctx.lineCap = 'butt';
+        }
+
+        function drawFlash(now) {
+            if (!state.flash) return;
+            const age = now - state.flash.start;
+            if (age > 900) { state.flash = null; return; }
+            const alpha = 1 - age / 900;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = state.flash.color;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 6;
+            ctx.font = 'bold 56px Georgia, serif';
+            ctx.textAlign = 'center';
+            const y = 360 - age * 0.03;
+            ctx.strokeText(state.flash.text, W / 2, y);
+            ctx.fillText(state.flash.text, W / 2, y);
+            ctx.restore();
+        }
+
+        function drawGameOver() {
+            if (!state.over || state.flash) return;
+            ctx.fillStyle = 'rgba(0,46,93,0.78)';
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 44px Georgia, serif';
+            ctx.fillText('Final Score: ' + state.score, W / 2, H / 2 - 10);
+            ctx.font = '20px Helvetica, Arial, sans-serif';
+            ctx.fillStyle = '#F2B705';
+            ctx.fillText('Best: ' + best + '   \u2022   Press "New Game" to play again', W / 2, H / 2 + 30);
+        }
+
+        function roundRect(x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        // ---------- Main loop ----------
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            update(dt, now);
+
+            ctx.clearRect(0, 0, W, H);
+            drawField();
+            drawGoal();
+            drawGoalie();
+            drawShooterStick();
+            drawBall(now);
+            drawCrosshair();
+            drawFlash(now);
+            drawGameOver();
+
+            requestAnimationFrame(loop);
+        }
+
+        newGame();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
